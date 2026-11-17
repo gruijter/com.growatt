@@ -88,5 +88,8 @@
   },
   "3.1.2": {
     "en": "Fixed pairing of Modbus inverters that report their serial number elsewhere."
+  },
+  "3.2.0": {
+    "en": "Added battery temperature for APX over Modbus."
   }
 }
