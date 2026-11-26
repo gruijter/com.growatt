@@ -91,5 +91,8 @@
   },
   "3.2.0": {
     "en": "Added battery temperature for APX over Modbus."
+  },
+  "3.2.1": {
+    "en": "Added yearly energy. All units on one connection now use the same update interval. Fixed a crash in the v1 driver."
   }
 }
