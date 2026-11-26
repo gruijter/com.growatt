@@ -16,6 +16,8 @@
     "homey-lib": "^2.53.0"
   },
   "dependencies": {
-    "growatt": "^0.7.7"
+    "axios": "^1.21.1",
+    "debug": "^4.4.3",
+    "md5": "^2.3.0"
   }
 }

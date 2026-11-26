@@ -20,7 +20,7 @@ along with com.growatt.  If not, see <http://www.gnu.org/licenses/>.
 'use strict';
 
 const Homey = require('homey');
-const Growatt = require('growatt'); // v1 API
+const Growatt = require('./lib/growattV1/growatt'); // v1 API, from npm growatt 0.7.7
 const Api = require('./lib/growatt_api'); // v2 API
 const growattMap = require('./lib/growattMap');
 const capture = require('./lib/growattCapture');
@@ -359,6 +359,15 @@ module.exports = class MyApp extends Homey.App {
     }
   }
 
+  /** The V1 module can leave a call unsettled: give up after 2 minutes, before the next round. */
+  withTimeoutV1(promise) {
+    let timer;
+    const timeout = new Promise((resolve, reject) => {
+      timer = this.homey.setTimeout(() => reject(Error('V1 request timed out')), 2 * 60 * 1000);
+    });
+    return Promise.race([promise, timeout]).finally(() => this.homey.clearTimeout(timer));
+  }
+
   async pollAccountV1(account) {
     const sessionName = `${account.username}__${account.password}`;
     try {
@@ -386,11 +395,11 @@ module.exports = class MyApp extends Homey.App {
         // historyAll: false,
         // chartLastArray: false,
       };
-      let info = await this.apiSessionsV1[sessionName].getAllPlantData(options).catch(() => null);
+      let info = await this.withTimeoutV1(this.apiSessionsV1[sessionName].getAllPlantData(options)).catch(() => null);
       if (!info) { // retry once
         this.log(`V1 retrying login ${account.username}__${account.password}`);
         await this.apiSessionsV1[sessionName].login(account.username, account.password);
-        info = await this.apiSessionsV1[sessionName].getAllPlantData(options);
+        info = await this.withTimeoutV1(this.apiSessionsV1[sessionName].getAllPlantData(options));
       }
       const plantArray = Object.entries(info).map(([plantId, plantObject]) => ({ ...plantObject }));
       const plantInfo = plantArray.flatMap((plant) => Object.entries(plant.devices).map(([deviceName, deviceObject]) => ({ ...deviceObject })));
