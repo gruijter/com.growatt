@@ -94,5 +94,8 @@
   },
   "3.2.1": {
     "en": "Added yearly energy. All units on one connection now use the same update interval. Fixed a crash in the v1 driver."
+  },
+  "3.2.2": {
+    "en": "Warns when an API token is also used elsewhere, and polls around it."
   }
 }
