@@ -10,10 +10,10 @@
     "test": "node test/run.js && (test ! -f ../.agents/sync/sync-shared.js || node ../.agents/sync/sync-shared.js check com.growatt)"
   },
   "devDependencies": {
-    "@types/homey": "npm:homey-apps-sdk-v3-types@^1.8.3",
+    "@types/homey": "npm:homey-apps-sdk-v3-types@^1.8.4",
     "eslint": "^8.57.1",
     "eslint-config-athom": "^4.0.2",
-    "homey-lib": "^2.53.0"
+    "homey-lib": "^2.54.0"
   },
   "dependencies": {
     "axios": "^1.21.1",
