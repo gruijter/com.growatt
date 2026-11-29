@@ -37,7 +37,8 @@
     "staleData": "No new data since __since__. Check the datalogger connection.",
     "deviceTypeChanged": "Growatt now lists this device as __type__. Repair the device to update it.",
     "deprecatedDevice": "Deprecated test device. Please remove and re-add.",
-    "batteryMerged": "Merged into the unit's battery device. Please remove this device."
+    "batteryMerged": "Merged into the unit's battery device. Please remove this device.",
+    "tokenShared": "Growatt blocks updates: this API token is also used elsewhere."
   },
   "pair": {
     "deviceName": {

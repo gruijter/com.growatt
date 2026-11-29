@@ -37,7 +37,8 @@
     "staleData": "Ingen nye data siden __since__. Sjekk dataloggerens tilkobling.",
     "deviceTypeChanged": "Growatt viser nå denne enheten som __type__. Reparer enheten for å oppdatere den.",
     "deprecatedDevice": "Utdatert testenhet. Fjern den og legg den til på nytt.",
-    "batteryMerged": "Slått sammen med enhetens batterienhet. Fjern denne enheten."
+    "batteryMerged": "Slått sammen med enhetens batterienhet. Fjern denne enheten.",
+    "tokenShared": "Growatt blokkerer oppdateringer: denne API-tokenen brukes også et annet sted."
   },
   "pair": {
     "deviceName": {

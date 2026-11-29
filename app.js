@@ -225,7 +225,9 @@ module.exports = class MyApp extends Homey.App {
 
     const uploadAt = MyApp.uploadTimeOf(lastData, device.deviceSn);
     const target = timing.nextPollAt(schedule, uploadAt, device.deviceType);
-    this.scheduleDevicePoll(device, Math.max(1000, target - Date.now()));
+    // refused by the server: another client polls on this token; shift off its phase
+    const shift = schedule.serverTrips ? timing.TRIP_SHIFT_MIN + Math.random() * timing.TRIP_SHIFT_SPREAD : 0;
+    this.scheduleDevicePoll(device, Math.max(1000, target - Date.now() + shift));
   }
 
   async pollDevice(device) {
@@ -252,8 +254,14 @@ module.exports = class MyApp extends Homey.App {
 
       this.log('Fetching last data for', `${device.username} ${device.deviceSn}, ${device.deviceType}`);
 
+      const schedule = this.pollSchedules[cacheKey];
       const pollPromise = (async () => {
-        const lastData = await session.getLastData(options);
+        const lastData = await session.getLastData(options).catch((error) => {
+          // a server trip carries the API's errorCode; the local limiter's refusal does not
+          if (schedule && error.reason === 'RATE_LIMITED' && error.errorCode !== undefined) schedule.serverTrips += 1;
+          throw error;
+        });
+        if (schedule) schedule.serverTrips = 0;
         if (lastData) {
           Object.values(lastData).forEach((list) => {
             if (Array.isArray(list)) {
@@ -278,7 +286,10 @@ module.exports = class MyApp extends Homey.App {
       const cacheKey = MyApp.pollKey(device);
       delete this.pendingPolls[cacheKey];
       // listeners match the reason; the message is localized
-      this.homey.emit('errorInfo', { device, error: msg, reason: error.reason });
+      const trips = this.pollSchedules[cacheKey]?.serverTrips || 0;
+      this.homey.emit('errorInfo', {
+        device, error: msg, reason: error.reason, tokenShared: trips >= timing.TRIPS_BEFORE_SHARED,
+      });
       return Promise.reject(msg); // return info to driver
     }
   }
