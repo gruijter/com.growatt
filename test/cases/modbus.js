@@ -314,6 +314,21 @@ const timeoutRetry = async (t) => {
       if (retries) t.eq(result, 0x1234, `${name}: a dropped request succeeds on the retry`);
       else t.ok(result?.timedOut, `${name}: without retries a dropped request times out`);
     }
+
+    // one shared client per server, but each caller keeps its own timeout
+    const ModbusPool = require('../../lib/ModbusPool');
+    const pool = new ModbusPool();
+    const short = pool.acquire({ host: '127.0.0.1', port, timeout: 200 });
+    const long = pool.acquire({ host: '127.0.0.1', port, timeout: 1500 });
+    const elapsed = async (client) => {
+      unit.drop = 1;
+      const started = Date.now();
+      await client.readRegisters(0, 1).catch(() => {});
+      return Date.now() - started;
+    };
+    t.ok(await elapsed(long) >= 1400, `${name}: the second caller's longer timeout applies on a shared client`);
+    t.ok(await elapsed(short) < 1000, `${name}: and the first caller keeps its shorter one`);
+    pool.destroy();
   } finally {
     server.close();
   }
@@ -326,6 +341,13 @@ const edgeCases = async (t) => {
   const version0 = new Map([[30099, 0]]);
   t.eq(detect(version0, {}, 0, new Set()).vppControl, undefined, `${name}: VPP version 0 with 30100 timed out stays unknown`);
   t.eq(detect(version0, {}, 0, new Set([30100])).vppControl, false, `${name}: VPP version 0 with 30100 refused is no VPP`);
+
+  const { identity } = brand.pointMap.battery_modbus;
+  const { familyOf } = require('../../lib/growattModbusPointMap');
+  const hu = new Map([[43, 5401], [30000, 5401], [3000 + INPUT, 0]]);
+  t.eq(identity(hu).model, 'MOD/MID TL3-HU', `${name}: DTC 5401 is named a MOD/MID TL3-HU`);
+  t.eq(familyOf(hu), 'tlx', `${name}: and its register family comes from the input range`);
+  t.eq(familyOf(new Map([[43, 5401], [0 + INPUT, 0]])), 'tl3', `${name}: whichever range answers`);
 
   const unit = { holding: { ...MIN_XH.holding }, input: { ...MIN_XH.input } };
   const { server, port } = await serve(unit);

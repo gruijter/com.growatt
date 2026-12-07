@@ -42,8 +42,12 @@ module.exports = async (t) => {
     const timedOut = await failWith(abort);
     t.eq(timedOut.reason, 'TIMEOUT', 'an aborted request: TIMEOUT');
     t.eq(timedOut.message, 'The Growatt server did not answer in time.', 'with the timeout text');
-    const unreachable = await failWith(new TypeError('fetch failed'));
+    const unreachable = await failWith(Object.assign(new TypeError('fetch failed'), { cause: { code: 'ENOTFOUND' } }));
     t.eq(unreachable.reason, 'NETWORK', 'an unreachable host: NETWORK');
+    const severalAddresses = await failWith(Object.assign(new TypeError('fetch failed'), { cause: { errors: [{ code: 'ECONNREFUSED' }] } }));
+    t.eq(severalAddresses.reason, 'NETWORK', 'every address refused: NETWORK');
+    const certificate = await failWith(Object.assign(new TypeError('fetch failed'), { cause: { code: 'CERT_HAS_EXPIRED' } }));
+    t.eq(certificate.reason, undefined, 'a certificate error is no network error');
     const dropped = await failWith(new TypeError('terminated'));
     t.eq(dropped.reason, 'NETWORK', 'a connection dropped during the body: NETWORK');
     const odd = await failWith(Error('something else'));
@@ -122,6 +126,15 @@ module.exports = async (t) => {
   quiet.lastPoll = Date.now() - (62 * 60 * 1000);
   homey.emit('errorInfo', { device: { deviceSn: 'SN' }, error: 'timeout', reason: 'TIMEOUT' });
   t.eq(quiet.unavailable, 'status.noUpdates', 'an hour of failed polls makes it unavailable');
+  homey.emit('errorInfo', { device: { deviceSn: 'SN' }, error: 'down', reason: 'NETWORK' });
+  t.eq(quiet.unavailable, 'errors.unreachable', 'an hour without the server: unreachable');
+  homey.emit('errorInfo', { device: { deviceSn: 'SN' }, error: 'refused', reason: 'BAD_RESPONSE' });
+  quiet.checkNoUpdates();
+  t.eq(quiet.unavailable, 'status.noUpdates', 'a later other error is not shown as unreachable');
+  quiet.unavailable = null;
+  quiet.lastPoll = undefined;
+  quiet.checkNoUpdates();
+  t.eq(quiet.unavailable, null, 'no poll time yet: the watchdog stays quiet');
   quiet.destroyListeners();
 
   const flow = device([]);

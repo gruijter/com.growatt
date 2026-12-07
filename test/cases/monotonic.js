@@ -102,6 +102,36 @@ module.exports = async (t) => {
     await saveCounters(flush);
     t.eq(flush.kept.store.meter_powerLast, 3, 'saveCounters stores the last reading');
 
+    const zero = fakeDevice({ store: { meter_powerLast: 100 }, values: { meter_power: 100 } });
+    t.eq(await zero.count(50), 100, 'a low reading is held');
+    t.eq(await zero.count(0), 100, 'a 0 in between is no reading');
+    t.eq(await zero.count(50), 100, 'the second low reading counts the fall once');
+    t.eq(await zero.count(51), 101, 'and counts on from there');
+    for (let n = 0; n < 5; n += 1) t.eq(await zero.count(0), 101, `0 held (${n})`); // eslint-disable-line no-await-in-loop
+    t.eq(zero.kept.store.meter_powerOffset, 50, 'zeros make no fall');
+    t.eq(await zero.count(52), 102, 'and growth after them counts');
+    t.eq(await zero.count(NaN), 102, 'NaN is no reading');
+    t.eq(await zero.count(undefined), 102, 'nor is undefined');
+
+    // a restart between rebase()'s two writes: no jump either way
+    const up = fakeDevice({ store: { meter_powerLast: 100 }, values: { meter_power: 100 } });
+    up.setStoreValue = async (key, value) => {
+      if (key === 'meter_powerLast') throw Error('restart');
+      up.kept.store[key] = value;
+    };
+    await rebase(up, 'meter_power', 500).catch(() => {});
+    t.eq(await fakeDevice(up.kept).count(501), 101, 'a rebase up cut short counts on without a jump');
+    const down = fakeDevice({ store: { meter_powerLast: 100 }, values: { meter_power: 100 } });
+    down.setStoreValue = async (key, value) => {
+      if (key === 'meter_powerOffset') throw Error('restart');
+      down.kept.store[key] = value;
+    };
+    await rebase(down, 'meter_power', 20).catch(() => {});
+    const afterDown = fakeDevice(down.kept);
+    t.eq(await afterDown.count(21), 100, 'a rebase down cut short is held as a fall');
+    t.eq(await afterDown.count(21), 100, 'then counted once');
+    t.eq(await afterDown.count(22), 101, 'and counts on');
+
     const clock = fakeDevice();
     await clock.count(1);
     now -= 60 * MIN;
