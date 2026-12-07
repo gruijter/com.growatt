@@ -97,5 +97,8 @@
   },
   "3.2.2": {
     "en": "Warns when an API token is also used elsewhere, and polls around it."
+  },
+  "3.2.3": {
+    "en": "Shows when the Growatt server cannot be reached. Recognises the MOD TL3-HU. Small fixes."
   }
 }
