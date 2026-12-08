@@ -638,6 +638,22 @@ module.exports = async (t) => {
           t.eq(device.getCapabilityValue('measure_power.pv1'), 0, `${unitCase.name}: unreachable sets string power to 0`);
           t.eq(device.getCapabilityValue('measure_efficiency'), null, `${unitCase.name}: unreachable clears the efficiency`);
           t.eq(device.problems.filter((line) => line.includes('failed:')).length, 3, `${unitCase.name}: failed polls are logged until unavailable`);
+
+          // gone at (next to) 0 W: asleep, available, until a day has passed
+          device.readBlocks = readBlocks;
+          await device.poll(); // eslint-disable-line no-await-in-loop
+          t.ok(device.getAvailable(), `${unitCase.name}: available again once it answers`);
+          await device.setCapabilityValue('measure_power.ac_inverter', 10); // eslint-disable-line no-await-in-loop
+          await device.setCapabilityValue('measure_power', 10); // eslint-disable-line no-await-in-loop
+          device.readBlocks = async () => {
+            throw Error('connect ECONNREFUSED');
+          };
+          for (let n = 0; n < 6; n += 1) await device.poll(); // eslint-disable-line no-await-in-loop
+          t.ok(device.getAvailable(), `${unitCase.name}: an inverter gone at 10 W stays available`);
+          t.eq(device.getCapabilityValue('measure_power'), 0, `${unitCase.name}: asleep sets solar power to 0`);
+          device.failingSince -= 24 * 60 * 60 * 1000;
+          await device.poll(); // eslint-disable-line no-await-in-loop
+          t.ok(!device.getAvailable(), `${unitCase.name}: asleep for a day makes it unavailable`);
           device.readBlocks = readBlocks;
           device.problems.length = 0;
         }
