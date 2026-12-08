@@ -100,5 +100,8 @@
   },
   "3.2.3": {
     "en": "Shows when the Growatt server cannot be reached. Recognises the MOD TL3-HU. Small fixes."
+  },
+  "3.2.4": {
+    "en": "An inverter on Modbus that switches off at night now stays available."
   }
 }
