@@ -16,6 +16,7 @@
     "hostRequired": "Voer een IP-adres in.",
     "modbusNoData": "Geen data ontvangen.",
     "modbusUnreachable": "Apparaat niet bereikbaar:",
+    "modbusPartial": "Sommige waarden worden niet bijgewerkt. De firmware van het apparaat is mogelijk te oud.",
     "modbusProbeFailed": "Geen compatibel apparaat reageerde op dit adres.",
     "modbusWriteFailed": "Kon de opdracht niet versturen:",
     "notSupported": "Dit apparaat ondersteunt dat niet.",

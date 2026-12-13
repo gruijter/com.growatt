@@ -16,6 +16,7 @@
     "hostRequired": "Inserisci un indirizzo IP.",
     "modbusNoData": "Nessun dato ricevuto.",
     "modbusUnreachable": "Dispositivo non raggiungibile:",
+    "modbusPartial": "Alcuni valori non si aggiornano. Il firmware del dispositivo potrebbe essere troppo vecchio.",
     "modbusProbeFailed": "Nessun dispositivo compatibile ha risposto a questo indirizzo.",
     "modbusWriteFailed": "Impossibile inviare il comando:",
     "notSupported": "Questo dispositivo non lo supporta.",

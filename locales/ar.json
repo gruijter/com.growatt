@@ -16,6 +16,7 @@
     "hostRequired": "أدخل عنوان IP.",
     "modbusNoData": "لم يتم استلام أي بيانات.",
     "modbusUnreachable": "الجهاز غير قابل للوصول:",
+    "modbusPartial": "بعض القيم لا تتحدث. قد تكون البرامج الثابتة للجهاز قديمة جدًا.",
     "modbusProbeFailed": "لم يستجب أي جهاز متوافق على هذا العنوان.",
     "modbusWriteFailed": "تعذر إرسال الأمر:",
     "notSupported": "هذا الجهاز لا يدعم ذلك.",
