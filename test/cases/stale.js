@@ -51,6 +51,7 @@ async function clockCases(t, Device) {
   Date.now = () => now;
   try {
     const d = fakeDevice(Device, { getDeviceList2: async () => ({ data: [] }) });
+    d.driver = { id: 'meter2' }; // an inverter is unavailable after a day: below
     d.deviceType = 'min';
     // a datalogger clock ten days behind: the first record looks stale, the next upload clears it
     await d.handleLastData({ calendar: now - (10 * DAY), time: 'x' });
@@ -69,10 +70,10 @@ async function clockCases(t, Device) {
   }
   Date.now = () => now;
   try {
-    const d = fakeDevice(Device);
+    const d = fakeDevice(Device, { getDeviceList2: async () => ({ data: [] }) });
     d.deviceType = 'min';
     const record = {
-      calendar: now - (3 * 60 * 60 * 1000), time: 'x', pac: 40, ppv: 42, epvTotal: 1000,
+      calendar: now - (3 * 60 * 60 * 1000), time: 'x', pac: 40, ppv: 42, epvTotal: 1000, temperature: 30,
     };
     // after a restart at dusk, on a datalogger clock three hours behind
     await d.handleLastData(record);
@@ -85,6 +86,7 @@ async function clockCases(t, Device) {
     t.eq(d.state.set.measure_power, 0, 'the same upload for 21 minutes: asleep, power 0');
     t.eq(d.state.set['measure_power.dc_solar'], 0, 'asleep: DC power 0 too');
     t.eq(d.state.set.meter_power, 1000, 'asleep: energy counters keep their value');
+    t.eq(d.state.set.measure_temperature, null, 'asleep: live readings cleared');
     now += 6 * 60 * 1000;
     await d.handleLastData({ ...record, calendar: record.calendar + (27 * 60 * 1000), pac: 5 });
     t.eq(d.state.set.measure_power, 5, 'a new upload wakes it');
@@ -96,11 +98,10 @@ async function clockCases(t, Device) {
     t.eq(d.state.set.measure_power, 0, 'but asleep');
     now += 2 * 60 * 60 * 1000;
     await d.handleLastData(quiet);
-    t.eq(d.state.set.alarm_connectivity, true, 'the same upload for 25 hours: connection alarm');
-    t.ok(d.state.available, 'and still available: stale only after a week');
+    t.ok(!d.state.available, 'the same upload for 25 hours: unavailable, as a Modbus inverter');
     now += 6 * 60 * 1000;
     await d.handleLastData({ ...quiet, calendar: quiet.calendar + (25 * 60 * 60 * 1000) });
-    t.eq(d.state.set.alarm_connectivity, false, 'a new upload clears the connection alarm');
+    t.ok(d.state.available, 'a new upload makes it available again');
 
     // the time an upload was first heard survives a restart
     const store = {};
