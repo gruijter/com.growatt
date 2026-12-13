@@ -103,5 +103,8 @@
   },
   "3.2.4": {
     "en": "An inverter on Modbus that switches off at night now stays available."
+  },
+  "3.2.5": {
+    "en": "Better battery power for Modbus with an APX battery. Shows a warning when part of the Modbus data is missing."
   }
 }
