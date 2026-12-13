@@ -16,7 +16,7 @@
     "hostRequired": "Gib eine IP-Adresse ein.",
     "modbusNoData": "Keine Daten empfangen.",
     "modbusUnreachable": "Gerät nicht erreichbar:",
-    "modbusPartial": "Einige Werte werden nicht aktualisiert. Die Firmware des Geräts ist möglicherweise zu alt.",
+    "modbusPartial": "Einige Werte werden nicht aktualisiert.",
     "modbusProbeFailed": "Unter dieser Adresse hat kein kompatibles Gerät geantwortet.",
     "modbusWriteFailed": "Befehl konnte nicht gesendet werden:",
     "notSupported": "Dieses Gerät unterstützt das nicht.",

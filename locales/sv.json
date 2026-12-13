@@ -16,7 +16,7 @@
     "hostRequired": "Ange en IP-adress.",
     "modbusNoData": "Ingen data mottagen.",
     "modbusUnreachable": "Enheten kan inte nås:",
-    "modbusPartial": "Vissa värden uppdateras inte. Enhetens firmware kan vara för gammal.",
+    "modbusPartial": "Vissa värden uppdateras inte.",
     "modbusProbeFailed": "Ingen kompatibel enhet svarade på den här adressen.",
     "modbusWriteFailed": "Kunde inte skicka kommandot:",
     "notSupported": "Den här enheten stöder inte det.",

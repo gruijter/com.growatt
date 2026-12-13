@@ -16,7 +16,7 @@
     "hostRequired": "Skriv inn en IP-adresse.",
     "modbusNoData": "Ingen data mottatt.",
     "modbusUnreachable": "Enheten kan ikke nås:",
-    "modbusPartial": "Noen verdier oppdateres ikke. Fastvaren på enheten kan være for gammel.",
+    "modbusPartial": "Noen verdier oppdateres ikke.",
     "modbusProbeFailed": "Ingen kompatibel enhet svarte på denne adressen.",
     "modbusWriteFailed": "Kunne ikke sende kommandoen:",
     "notSupported": "Denne enheten støtter ikke det.",

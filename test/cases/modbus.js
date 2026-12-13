@@ -337,7 +337,13 @@ const timeoutRetry = async (t) => {
 /** Detection, override check, SoC guard and pairing budget edge cases. */
 const edgeCases = async (t) => {
   const name = 'Edge cases';
-  const { detect } = brand.pointMap.battery_modbus;
+  const { detect, capabilityOptions, unsupported } = brand.pointMap.battery_modbus;
+  const unknownPower = { family: 'tlx', vppControl: true, legacyControl: true };
+  t.eq(JSON.stringify(capabilityOptions(unknownPower)), '{}', `${name}: no battery power known gives no slider range`);
+  t.ok(unsupported(unknownPower).includes('target_power'), `${name}: and no battery control`);
+  const pack = (value) => detect(new Map([[3000 + INPUT, 0], [3207 + INPUT, value]]), {}, 0, new Set()).packPower;
+  t.eq(pack(5000), 5000, `${name}: input 3207 of 2500 W or more is the pack's power`);
+  t.eq(pack(0), null, `${name}: 3207 read as 0 clears a stored pack power`);
   const version0 = new Map([[30099, 0]]);
   t.eq(detect(version0, {}, 0, new Set()).vppControl, undefined, `${name}: VPP version 0 with 30100 timed out stays unknown`);
   t.eq(detect(version0, {}, 0, new Set([30100])).vppControl, false, `${name}: VPP version 0 with 30100 refused is no VPP`);
@@ -364,6 +370,17 @@ const edgeCases = async (t) => {
     await device.noteWrites({ 1: 7 });
     t.eq(device.controlEndedAt, 0, `${name}: the same value again does not`);
     await device.noteWrites({ 1: null });
+
+    // a required block failing and the control warning share the device's one warning
+    await device.showWarning('control', 'control');
+    device.blocks[0].failures = 3;
+    await device.warnMissingBlocks();
+    t.eq(device.warning, `control ${homey.__('errors.modbusPartial')}`, `${name}: both warnings shown`);
+    device.blocks[0].failures = 0;
+    await device.warnMissingBlocks();
+    t.eq(device.warning, 'control', `${name}: a block answering again leaves the control warning`);
+    await device.showWarning('control', null);
+    t.eq(device.warning, null, `${name}: and clearing that clears the warning`);
 
     const socControl = brand.pointMap.battery_modbus.controls.find((c) => c.capabilities.includes('battery_min_soc'));
     await device.setCapabilityValue('battery_max_soc', null);
@@ -666,21 +683,35 @@ module.exports = async (t) => {
           t.eq(device.getCapabilityValue('measure_efficiency'), null, `${unitCase.name}: unreachable clears the efficiency`);
           t.eq(device.problems.filter((line) => line.includes('failed:')).length, 3, `${unitCase.name}: failed polls are logged until unavailable`);
 
-          // gone at (next to) 0 W: asleep, available, until a day has passed
+          // gone at (next to) 0 W: asleep, available, until a day has passed; not a hybrid
+          const fail = async () => {
+            throw Error('connect ECONNREFUSED');
+          };
           device.readBlocks = readBlocks;
           await device.poll(); // eslint-disable-line no-await-in-loop
           t.ok(device.getAvailable(), `${unitCase.name}: available again once it answers`);
-          await device.setCapabilityValue('measure_power.ac_inverter', 10); // eslint-disable-line no-await-in-loop
+          t.eq(device.getStoreValue('outage'), null, `${unitCase.name}: answering ends the outage`);
           await device.setCapabilityValue('measure_power', 10); // eslint-disable-line no-await-in-loop
-          device.readBlocks = async () => {
-            throw Error('connect ECONNREFUSED');
-          };
-          for (let n = 0; n < 6; n += 1) await device.poll(); // eslint-disable-line no-await-in-loop
-          t.ok(device.getAvailable(), `${unitCase.name}: an inverter gone at 10 W stays available`);
-          t.eq(device.getCapabilityValue('measure_power'), 0, `${unitCase.name}: asleep sets solar power to 0`);
-          device.failingSince -= 24 * 60 * 60 * 1000;
+          device.readBlocks = fail;
+          for (let n = 0; n < 3; n += 1) await device.poll(); // eslint-disable-line no-await-in-loop
+          t.ok(!device.getAvailable(), `${unitCase.name}: a hybrid gone at 10 W is a fault, not asleep`);
+          device.readBlocks = readBlocks;
           await device.poll(); // eslint-disable-line no-await-in-loop
-          t.ok(!device.getAvailable(), `${unitCase.name}: asleep for a day makes it unavailable`);
+          const { detected } = device;
+          await device.setStoreValue('detected', { ...detected, hasBattery: false }); // eslint-disable-line no-await-in-loop
+          await device.setCapabilityValue('measure_power', 10); // eslint-disable-line no-await-in-loop
+          device.readBlocks = fail;
+          for (let n = 0; n < 6; n += 1) await device.poll(); // eslint-disable-line no-await-in-loop
+          t.ok(device.getAvailable(), `${unitCase.name}: a PV-only inverter gone at 10 W stays available`);
+          t.eq(device.getCapabilityValue('measure_power'), 0, `${unitCase.name}: asleep sets solar power to 0`);
+          t.eq(device.getCapabilityValue('running_state'), 'standby', `${unitCase.name}: asleep shows standby`);
+          t.eq(device.getCapabilityValue('measure_voltage.pv1'), null, `${unitCase.name}: asleep clears the string voltage`);
+          // a restart: the stored outage, not unreachable's 0 W, decides; a day old makes it unavailable
+          await device.setStoreValue('outage', { ...device.getStoreValue('outage'), since: Date.now() - 24 * 60 * 60 * 1000 }); // eslint-disable-line no-await-in-loop
+          device.failures = 0;
+          for (let n = 0; n < 3; n += 1) await device.poll(); // eslint-disable-line no-await-in-loop
+          t.ok(!device.getAvailable(), `${unitCase.name}: asleep for a day makes it unavailable, also after a restart`);
+          await device.setStoreValue('detected', detected); // eslint-disable-line no-await-in-loop
           device.readBlocks = readBlocks;
           device.problems.length = 0;
         }
