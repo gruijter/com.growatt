@@ -417,6 +417,33 @@ const vppVersionZero = async (t) => {
   }
 };
 
+/** MOD TL3-XH with a 15 kW BDC and a 5 kW APX pack (forum #339): input 3207 caps the base. */
+const packPowerControl = async (t) => {
+  const name = 'TL-XH with VPP, BDC 15 kW, pack 5 kW';
+  const unit = { holding: { ...MIN_XH.holding }, input: { ...MIN_XH.input } };
+  put(unit.holding, 3111, [150]);
+  put(unit.input, 3207, [5000]);
+  put(unit.holding, 30099, [201]);
+  put(unit.holding, 30100, [0]);
+  put(unit.holding, 30404, [100, 10, 10, 0, 0, 0, 0]);
+  const { server, writes, port } = await serve(unit);
+  try {
+    const started = await pairAndStart('battery_modbus', port);
+    t.ok(started, `${name}: offered`);
+    if (!started) return;
+    const { device } = started;
+    t.eq(device.detected.packPower, 5000, `${name}: pack power from input 3207`);
+    writes.length = 0;
+    await device.writeControl(control, { target_power: -1200 });
+    t.eq(JSON.stringify(writes), `[[30100,1],[30407,[1,5,${-24 & 0xffff}]]]`, `${name}: -1200 W is -24 % of 5000 W`);
+    t.eq(device.getCapabilityOptions('target_power').max, 5000, `${name}: slider up to the pack's power`);
+    await device.writeControl(control, { target_power_mode: 'self_consumption' });
+    stop(device);
+  } finally {
+    server.close();
+  }
+};
+
 /** VPP: control authority once, then the setpoint in 30407-30409, which are not stored. */
 const vppControl = async (t) => {
   const name = 'MIN TL-XH with VPP: battery control';
@@ -665,6 +692,7 @@ module.exports = async (t) => {
     }
   }
   await vppControl(t);
+  await packPowerControl(t);
   await vppExport(t);
   await vppVersionZero(t);
   await edgeCases(t);
