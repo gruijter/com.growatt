@@ -125,6 +125,20 @@ async function clockCases(t, Device) {
     now += 30 * 60 * 1000;
     await m.handleLastData({ calendar: now - (30 * 60 * 1000), pacToUserTotal: 300 });
     t.eq(m.state.set.measure_power, 300, 'a grid meter is never put to sleep');
+
+    const p = fakeDevice(Device, { getDeviceList2: async () => ({ data: [] }) });
+    p.deviceType = 'min';
+    const producing = {
+      ...record, calendar: now, pac: 2000, ppv: 2100,
+    };
+    await p.handleLastData(producing);
+    now += 21 * 60 * 1000;
+    await p.handleLastData(producing);
+    t.ok(p.state.set.measure_power > 1900, 'silent for 21 minutes at 2 kW: not asleep');
+    t.ok(p.state.available, 'silent for 21 minutes at 2 kW: still available');
+    now += 41 * 60 * 1000;
+    await p.handleLastData(producing);
+    t.ok(!p.state.available, 'silent for over an hour at 2 kW: unavailable');
   } finally {
     Date.now = realNow;
   }
