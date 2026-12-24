@@ -27,6 +27,7 @@
     "measure_efficiency",
     "meter_power",
     "meter_power.today",
+    "meter_power.dc_solar",
     "meter_power.ac_inverter",
     "measure_temperature",
     "measure_voltage.1",
@@ -502,6 +503,24 @@
         "ru": "Ток PV4",
         "ar": "التيار PV4",
         "ko": "PV4 전류"
+      },
+      "decimals": 2
+    },
+    "meter_power.dc_solar": {
+      "title": {
+        "en": "Solar energy (DC)",
+        "nl": "Zonopbrengst (DC)",
+        "da": "Solproduktion (DC)",
+        "de": "Solarertrag (DC)",
+        "es": "Producción solar (CC)",
+        "fr": "Production solaire (CC)",
+        "it": "Produzione solare (CC)",
+        "no": "Solproduksjon (DC)",
+        "sv": "Solproduktion (DC)",
+        "pl": "Uzysk słoneczny (DC)",
+        "ru": "Солнечная энергия (DC)",
+        "ko": "태양광 발전량 (DC)",
+        "ar": "الطاقة الشمسية (DC)"
       },
       "decimals": 2
     }

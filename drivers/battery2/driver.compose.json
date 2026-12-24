@@ -25,41 +25,110 @@
   ],
   "capabilitiesOptions": {
     "measure_power": {
-      "decimals": 0
+      "decimals": 0,
+      "title": {
+        "en": "Battery power (AC)",
+        "nl": "Batterijvermogen (AC)",
+        "da": "Batterieffekt (AC)",
+        "de": "Batterieleistung (AC)",
+        "es": "Potencia de la batería (CA)",
+        "fr": "Puissance de la batterie (CA)",
+        "it": "Potenza della batteria (CA)",
+        "no": "Batterieffekt (AC)",
+        "sv": "Batterieffekt (AC)",
+        "pl": "Moc baterii (AC)",
+        "ru": "Мощность батареи (AC)",
+        "ko": "배터리 전력 (AC)",
+        "ar": "قدرة البطارية (AC)"
+      }
     },
     "meter_power.charged": {
       "title": {
-        "en": "Charged energy",
-        "nl": "Geladen energie",
-        "da": "Opladet energi",
-        "de": "Geladene Energie",
-        "es": "Energía cargada",
-        "fr": "Énergie chargée",
-        "it": "Energia caricata",
-        "no": "Ladet energi",
-        "sv": "Laddad energi",
-        "pl": "Pobrana energia",
-        "ru": "Заряженная энергия",
-        "ko": "충전된 에너지",
-        "ar": "الطاقة المشحونة"
+        "en": "Charged energy (AC)",
+        "nl": "Geladen energie (AC)",
+        "da": "Opladet energi (AC)",
+        "de": "Geladene Energie (AC)",
+        "es": "Energía cargada (CA)",
+        "fr": "Énergie chargée (CA)",
+        "it": "Energia caricata (CA)",
+        "no": "Ladet energi (AC)",
+        "sv": "Laddad energi (AC)",
+        "pl": "Pobrana energia (AC)",
+        "ru": "Заряженная энергия (AC)",
+        "ko": "충전된 에너지 (AC)",
+        "ar": "الطاقة المشحونة (AC)"
       },
       "decimals": 2
     },
     "meter_power.discharged": {
       "title": {
-        "en": "Discharged energy",
-        "nl": "Ontladen energie",
-        "da": "Afladet energi",
-        "de": "Entladene Energie",
-        "es": "Energía descargada",
-        "fr": "Énergie déchargée",
-        "it": "Energia scaricata",
-        "no": "Utladet energi",
-        "sv": "Urladdad energi",
-        "pl": "Oddana energia",
-        "ru": "Разряженная энергия",
-        "ko": "방전된 에너지",
-        "ar": "الطاقة المفرغة"
+        "en": "Discharged energy (AC)",
+        "nl": "Ontladen energie (AC)",
+        "da": "Afladet energi (AC)",
+        "de": "Entladene Energie (AC)",
+        "es": "Energía descargada (CA)",
+        "fr": "Énergie déchargée (CA)",
+        "it": "Energia scaricata (CA)",
+        "no": "Utladet energi (AC)",
+        "sv": "Urladdad energi (AC)",
+        "pl": "Oddana energia (AC)",
+        "ru": "Разряженная энергия (AC)",
+        "ko": "방전된 에너지 (AC)",
+        "ar": "الطاقة المفرغة (AC)"
+      },
+      "decimals": 2
+    },
+    "measure_power.dc_battery": {
+      "title": {
+        "en": "Battery power (DC)",
+        "nl": "Batterijvermogen (DC)",
+        "da": "Batterieffekt (DC)",
+        "de": "Batterieleistung (DC)",
+        "es": "Potencia de la batería (CC)",
+        "fr": "Puissance de la batterie (CC)",
+        "it": "Potenza della batteria (CC)",
+        "no": "Batterieffekt (DC)",
+        "sv": "Batterieffekt (DC)",
+        "pl": "Moc baterii (DC)",
+        "ru": "Мощность батареи (DC)",
+        "ko": "배터리 전력 (DC)",
+        "ar": "قدرة البطارية (DC)"
+      },
+      "decimals": 0
+    },
+    "meter_power.dc_charged": {
+      "title": {
+        "en": "Charged energy (DC)",
+        "nl": "Geladen energie (DC)",
+        "da": "Opladet energi (DC)",
+        "de": "Geladene Energie (DC)",
+        "es": "Energía cargada (CC)",
+        "fr": "Énergie chargée (CC)",
+        "it": "Energia caricata (CC)",
+        "no": "Ladet energi (DC)",
+        "sv": "Laddad energi (DC)",
+        "pl": "Pobrana energia (DC)",
+        "ru": "Заряженная энергия (DC)",
+        "ko": "충전된 에너지 (DC)",
+        "ar": "الطاقة المشحونة (DC)"
+      },
+      "decimals": 2
+    },
+    "meter_power.dc_discharged": {
+      "title": {
+        "en": "Discharged energy (DC)",
+        "nl": "Ontladen energie (DC)",
+        "da": "Afladet energi (DC)",
+        "de": "Entladene Energie (DC)",
+        "es": "Energía descargada (CC)",
+        "fr": "Énergie déchargée (CC)",
+        "it": "Energia scaricata (CC)",
+        "no": "Utladet energi (DC)",
+        "sv": "Urladdad energi (DC)",
+        "pl": "Oddana energia (DC)",
+        "ru": "Разряженная энергия (DC)",
+        "ko": "방전된 에너지 (DC)",
+        "ar": "الطاقة المفرغة (DC)"
       },
       "decimals": 2
     }

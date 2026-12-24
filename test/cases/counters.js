@@ -1,7 +1,7 @@
 'use strict';
 
 /* Lifetime energy counters for Homey Energy: never falling, judged once per upload, and continued
-   without a jump when the solar yield moves between its AC and DC counter. */
+   the hardware's own counter shown exactly, a calculated one continued from the shown value. */
 
 const requireStubbed = require('../stubs');
 
@@ -120,7 +120,7 @@ module.exports = async (t) => {
     await blind.handleLastData({ etoUserTotal: 0, pacToUserTotal: 0 });
     t.eq(blind.state.set['meter_power.imported'], 0, 'no upload time: reported as is');
 
-    // the battery verdict moves meter_power between the AC and the DC yield: no jump
+    // the battery verdict moves meter_power from the calculated AC yield to the inverter's own counter
     const inv = fakeDevice(Device, { store: { hasBattery: true } });
     const hybrid = {
       calendar: now, epvTotal: 1000, eacTotal: 1400, eChargeTotal: 5, pac: 0, ppv: 0,
@@ -132,12 +132,12 @@ module.exports = async (t) => {
     t.eq(inv.state.restarts, 1, 'no battery history any more: capabilities rebuilt');
     t.eq(inv.state.store.hasBattery, false, 'the verdict is stored');
     await inv.handleLastData({ ...hybrid, calendar: now, eChargeTotal: 0 });
-    t.eq(inv.state.set.meter_power, 1000, 'the AC yield (1400) continues from the DC one, no jump');
+    t.eq(inv.state.set.meter_power, 1400, 'the AC counter exactly as the inverter has it');
     now += 6 * MIN;
     await inv.handleLastData({
       ...hybrid, calendar: now, eChargeTotal: 0, eacTotal: 1401,
     });
-    t.eq(inv.state.set.meter_power, 1001, 'and then grows with it');
+    t.eq(inv.state.set.meter_power, 1401, 'and stays equal to it');
   } finally {
     Date.now = realNow;
   }

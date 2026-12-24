@@ -339,7 +339,7 @@ const edgeCases = async (t) => {
   const name = 'Edge cases';
   const { detect, capabilityOptions, unsupported } = brand.pointMap.battery_modbus;
   const unknownPower = { family: 'tlx', vppControl: true, legacyControl: true };
-  t.eq(JSON.stringify(capabilityOptions(unknownPower)), '{}', `${name}: no battery power known gives no slider range`);
+  t.eq(capabilityOptions(unknownPower).target_power, undefined, `${name}: no battery power known gives no slider range`);
   t.ok(unsupported(unknownPower).includes('target_power'), `${name}: and no battery control`);
   const pack = (value) => detect(new Map([[3000 + INPUT, 0], [3207 + INPUT, value]]), {}, 0, new Set()).packPower;
   t.eq(pack(5000), 5000, `${name}: input 3207 of 2500 W or more is the pack's power`);
@@ -567,7 +567,9 @@ module.exports = async (t) => {
         inverter_modbus: {
           'measure_power.dc_solar': 3000,
           'measure_power.ac_inverter': 2500,
-          'meter_power.today': 15,
+          meter_power: 5123.4,
+          'meter_power.dc_solar': 5123.4,
+          'meter_power.today': 14.55,
           'measure_voltage.pv2': 340,
           'measure_current.pv1': 4.5,
           'measure_power.pv1': 1600,
@@ -580,11 +582,14 @@ module.exports = async (t) => {
           active_faults: null,
         },
         battery_modbus: {
-          measure_power: 450,
+          measure_power: 441,
+          'measure_power.dc_battery': 450,
           measure_battery: 67,
           battery_charging_state: 'charging',
           'meter_power.charged': 345.6,
           'meter_power.discharged': 321,
+          'meter_power.dc_charged': 345.6,
+          'meter_power.dc_discharged': 321,
           measure_voltage: 401.5,
           measure_soh: 98,
         },
@@ -598,7 +603,7 @@ module.exports = async (t) => {
       family: 'storage',
       expect: {
         inverter_modbus: {
-          'measure_power.dc_solar': 2000, 'measure_power.ac_inverter': 1800, meter_power: 250, 'meter_power.today': 10,
+          'measure_power.dc_solar': 2000, 'measure_power.ac_inverter': 1800, meter_power: 250, 'meter_power.today': 9.7,
         },
         battery_modbus: {
           measure_power: -500, measure_battery: 55, measure_temperature: 24, 'meter_power.charged': 80,

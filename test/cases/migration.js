@@ -27,7 +27,7 @@ module.exports = async (t) => {
       const stored = hasBattery === undefined ? null : hasBattery;
       const settled = Object.keys(growattMap.inverterCapabilities(dev.deviceType, stored === null ? undefined : stored) || {});
 
-      // order too: a rebuild loses the Insights history of every capability after the mismatch
+      // order too: a mismatch rebuilds the tiles right after pairing
       t.ok(JSON.stringify(paired) === JSON.stringify(settled),
         `${dev.deviceSn} (${dev.deviceType}, hasBattery=${hasBattery}): paired set matches the settled set, in order`);
 

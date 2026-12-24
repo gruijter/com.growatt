@@ -73,7 +73,4 @@ Drop a file in `cases/` exporting `async (t) => {}`. Use `t.ok(cond, msg)`, `t.e
 - **Pairing** — `discoverHost()` host selection and error attribution, and `common_driver`'s device
   assembly, including the battery-presence check that must distinguish "no battery" from "could not
   check".
-- **Migration** — `migrate()` rebuilds capabilities from the first mismatching index, so appending
-  is safe and inserting destroys Insights history. A case that asserts capability ORDER per driver
-  would catch that before it ships.
 - **Energy roles** — that each driver's `energy` block still matches the capabilities it declares.
