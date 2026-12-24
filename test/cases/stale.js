@@ -99,6 +99,7 @@ async function clockCases(t, Device) {
     now += 2 * 60 * 60 * 1000;
     await d.handleLastData(quiet);
     t.ok(!d.state.available, 'the same upload for 25 hours: unavailable, as a Modbus inverter');
+    t.eq(d.state.set.alarm_connectivity, true, 'and the connection alarm is on');
     now += 6 * 60 * 1000;
     await d.handleLastData({ ...quiet, calendar: quiet.calendar + (25 * 60 * 60 * 1000) });
     t.ok(d.state.available, 'a new upload makes it available again');
@@ -125,6 +126,27 @@ async function clockCases(t, Device) {
     now += 30 * 60 * 1000;
     await m.handleLastData({ calendar: now - (30 * 60 * 1000), pacToUserTotal: 300 });
     t.eq(m.state.set.measure_power, 300, 'a grid meter is never put to sleep');
+
+    // silent at (next to) 0 W
+    const silent = async (deviceType, data) => {
+      const s = fakeDevice(Device, { getDeviceList2: async () => ({ data: [] }) });
+      s.deviceType = deviceType;
+      s.getStoreValue = () => null;
+      const last = { time: now, calendar: now, ...data };
+      await s.handleLastData(last);
+      now += 62 * 60 * 1000;
+      await s.handleLastData(last);
+      return s.state;
+    };
+    t.ok(!(await silent('noah', { ppv: 0, pac: 200 })).available, 'a silent noah that was discharging: not asleep');
+    t.ok((await silent('noah', { ppv: 0, pac: 0 })).available, 'a silent noah at 0 W: asleep');
+    t.ok(!(await silent('inv', { pac: 0, status: 3 })).available, 'a silent inverter with a fault: not asleep');
+    t.ok(!(await silent('min', { pac: 0, ppv: 0, bdc1ChargeTotal: 5 })).available, 'a silent inverter with a battery: not asleep');
+
+    const late = fakeDevice(Device, { getDeviceList2: async () => ({ data: [] }) });
+    late.deviceType = 'min';
+    await late.handleLastData({ ...record, calendar: now - (2 * DAY) });
+    t.ok(late.state.available, 'an inverter on a datalogger clock two days behind: available after a restart');
 
     const p = fakeDevice(Device, { getDeviceList2: async () => ({ data: [] }) });
     p.deviceType = 'min';
@@ -198,12 +220,12 @@ module.exports = async (t) => {
         lost += 1;
         t.ok(!d.state.available, `${dev.deviceSn}: a record from months ago makes the device unavailable`);
         t.eq(d.state.message, `status.staleData:${entry.time}`, `${dev.deviceSn}: without a device list, the message names when data stopped`);
-        t.eq(Object.keys(d.state.set).length, 0, `${dev.deviceSn}: no capability is overwritten with the stale zeros`);
+        t.eq(Object.keys(d.state.set).join(), 'alarm_connectivity', `${dev.deviceSn}: no capability is overwritten with the stale zeros`);
         // the same serial's live account lists it as min now
         // eslint-disable-next-line no-await-in-loop
         const moved = await run(await listOf(fixtures.client(MOVED_TO_MIN)));
         t.eq(moved.state.message, 'status.deviceTypeChanged:min', `${dev.deviceSn}: listed as min, so the message asks for a repair`);
-        t.eq(Object.keys(moved.state.set).length, 0, `${dev.deviceSn}: and still writes nothing`);
+        t.eq(Object.keys(moved.state.set).join(), 'alarm_connectivity', `${dev.deviceSn}: and still writes nothing`);
       } else {
         live += 1;
         t.ok(d.state.available, `${dev.deviceSn}: a fresh record keeps the device available`);

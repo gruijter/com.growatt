@@ -6,6 +6,7 @@
 const batteryLib = require('../../lib/batteryAC');
 const { batteryTitle, DC_BATTERY_CAPABILITIES } = require('../../lib/batteryTitles');
 const growattMap = require('../../lib/growattMap');
+const { deviceTitles } = require('../../lib/capabilityTitles');
 const manifest = require('../../app.json');
 
 const { batteryAC, acEnergy, changeSide } = batteryLib;
@@ -105,6 +106,20 @@ const cloud = (t) => {
   t.eq(value('sph', 'measure_power', sph), 1050, 'sph: grid charging has its own field');
   t.eq(value('spa', 'measure_power', { ...sph, ppv: undefined }), 1050, 'spa: its own AC charge power');
   t.eq(value('spa', 'measure_power', { pac: 700, acChargePower: 0, pdischarge1: 740 }), -700, 'spa: its own AC output');
+  t.eq(value('spa', 'measure_power', {
+    pac: 0.3, acChargePower: 0, pcharge1: 0, pdischarge1: 0,
+  }), 0, 'spa: idle on DC is idle on AC');
+  t.eq(value('storage', 'measure_power', { pCharge: 500, pDischarge: 0 }), 500, 'storage: the documented fields');
+  t.eq(value('storage', 'battery_charging_state', { pCharge: 0, pDischarge: 500 }), 'discharging', 'storage: and its state');
+  t.eq(growattMap.inverter2Map.storage.measure_power[1]({ ppv: 700, outPutPower: 498 }, SETTINGS), 700, 'storage: solar power without pac');
+  t.eq(deviceTitles('storage', true).measure_power.en, 'Solar power (DC)', 'storage: titled DC');
+  for (const type of ['storage', 'sph-s']) {
+    t.eq(deviceTitles(type, true).meter_power.en, 'Solar energy (DC)', `${type}: solar energy on DC, as its battery`);
+    t.eq(deviceTitles(type, false).meter_power.en, 'Solar energy (AC)', `${type}: AC without a battery`);
+  }
+  t.eq(growattMap.inverterEfficiency({
+    pac: 950, ppv: 2000, bdc1ChargePower: 0, pcharge1: 1000,
+  }, SETTINGS), 95, 'sph-s: the efficiency uses the documented battery fields');
   t.eq(value('spa', 'meter_power.charged', { acChargeEnergyTotal: 12.3, echarge1Total: 11 }), 12.3, 'spa: its own AC counter');
   t.eq(value('sph-s', 'measure_power', { pcharge1: 300, pdischarge1: 0 }), 300, 'sph-s: the documented fields');
   t.eq(value('wit', 'measure_battery', { soc: 55 }), 55, 'wit: the documented field');

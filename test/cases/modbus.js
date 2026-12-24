@@ -348,6 +348,15 @@ const edgeCases = async (t) => {
   t.eq(detect(version0, {}, 0, new Set()).vppControl, undefined, `${name}: VPP version 0 with 30100 timed out stays unknown`);
   t.eq(detect(version0, {}, 0, new Set([30100])).vppControl, false, `${name}: VPP version 0 with 30100 refused is no VPP`);
 
+  const solar = brand.pointMap.inverter_modbus;
+  const sph = { family: 'storage', hasBattery: true };
+  t.eq(solar.capabilityOptions(sph).meter_power.title.en, 'Solar energy (DC)', `${name}: SPH solar energy on DC, as its battery`);
+  t.ok(solar.unsupported(sph).includes('meter_power.dc_solar'), `${name}: SPH: and no second DC counter`);
+  t.eq(solar.capabilityOptions({ family: 'tlx', hasBattery: true }).meter_power.title.en, 'Solar energy (AC)', `${name}: TL-XH solar energy on AC`);
+  const dusk = new Map([[3023 + INPUT, 0xffff], [3024 + INPUT, 0xffce]]); // -5 W
+  t.eq(solar.capabilities.measure_power(dusk, { detected: { family: 'tlx', hasBattery: false }, base: 0 }), 0, `${name}: own use at dusk is no negative solar power`);
+  t.eq(brand.pointMap.meter_modbus.sleepsWith, 'inverter_modbus', `${name}: the meter sleeps with its inverter`);
+
   const { identity } = brand.pointMap.battery_modbus;
   const { familyOf } = require('../../lib/growattModbusPointMap');
   const hu = new Map([[43, 5401], [30000, 5401], [3000 + INPUT, 0]]);
@@ -362,6 +371,15 @@ const edgeCases = async (t) => {
     t.ok(started, `${name}: battery offered`);
     if (!started) return;
     const { device, driver } = started;
+    const kept = {
+      remoteMode: 'homey', legacyOriginal: { 3036: 50 }, acChargeBefore: 0, vppLeaving: true, storedWrites: [Date.now()],
+    };
+    for (const [key, value] of Object.entries(kept)) await device.setStoreValue(key, value); // eslint-disable-line no-await-in-loop
+    homey.settings.set('vppAuthorityHolders', { [device.client.id]: ['export', 'battery'] });
+    await device.forgetWrites();
+    t.eq(homey.settings.get('vppAuthorityHolders')[device.client.id].join(), 'export', `${name}: nor its hold on 30100; the inverter device clears its own`);
+    homey.settings.set('vppAuthorityHolders', {});
+    t.ok(Object.keys(kept).every((key) => device.getStoreValue(key) === null), `${name}: a replacement unit gets nothing of the old one's control`);
 
     device.controlEndedAt = 0;
     await device.noteWrites({ 1: 7 });
@@ -603,7 +621,7 @@ module.exports = async (t) => {
       family: 'storage',
       expect: {
         inverter_modbus: {
-          'measure_power.dc_solar': 2000, 'measure_power.ac_inverter': 1800, meter_power: 250, 'meter_power.today': 9.7,
+          'measure_power.dc_solar': 2000, 'measure_power.ac_inverter': 1800, meter_power: 250, 'meter_power.today': 10,
         },
         battery_modbus: {
           measure_power: -500, measure_battery: 55, measure_temperature: 24, 'meter_power.charged': 80,

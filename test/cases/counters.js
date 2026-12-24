@@ -1,6 +1,6 @@
 'use strict';
 
-/* Lifetime energy counters for Homey Energy: never falling, judged once per upload, and continued
+/* Lifetime energy counters for Homey Energy: never falling, judged once per upload,
    the hardware's own counter shown exactly, a calculated one continued from the shown value. */
 
 const requireStubbed = require('../stubs');
@@ -138,6 +138,32 @@ module.exports = async (t) => {
       ...hybrid, calendar: now, eChargeTotal: 0, eacTotal: 1401,
     });
     t.eq(inv.state.set.meter_power, 1401, 'and stays equal to it');
+
+    // the same change with an all-zero record first, and today's energy in Homey's timezone
+    const day = fakeDevice(Device, { store: { hasBattery: true } });
+    day.getSettings = () => ({ dailyEnergyHomeyTimezone: true });
+    const feed = async (values) => {
+      now += 6 * MIN;
+      await day.handleLastData({ ...hybrid, calendar: now, ...values });
+    };
+    await feed({});
+    await feed({ epvTotal: 1010 });
+    const today = day.state.set['meter_power.today'];
+    const total = day.state.set.meter_power;
+    t.ok(today > 9 && today <= 10, `today counts the growth (${today})`);
+    const zero = { eChargeTotal: 0, epvTotal: 0, eacTotal: 0 };
+    await feed(zero);
+    await feed(zero);
+    t.eq(day.state.set.meter_power, total, 'an all-zero record does not reset the counter');
+    await feed({ eChargeTotal: 0 });
+    t.eq(day.state.set.meter_power, 1400, 'the next real reading is adopted');
+    t.ok(Math.abs(day.state.set['meter_power.today'] - today) < 0.01, `today does not jump along (${day.state.set['meter_power.today']})`);
+
+    const old = fakeDevice(Device, { store: { hasBattery: false, meter_powerOffset: -400, meter_powerLast: 1400 } });
+    old.state.set.meter_power = 1000;
+    now += 6 * MIN;
+    await old.handleLastData({ ...hybrid, calendar: now, eChargeTotal: 0 });
+    t.eq(old.state.set.meter_power, 1400, 'an offset from an earlier version is dropped');
   } finally {
     Date.now = realNow;
   }
