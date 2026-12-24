@@ -106,5 +106,8 @@
   },
   "3.2.5": {
     "en": "Better battery power for Modbus with an APX battery. Shows a warning when part of the Modbus data is missing. A sleeping inverter shows power 0 and becomes unavailable after a day."
+  },
+  "3.3.0": {
+    "en": "Battery power and energy are now on the AC side, with the DC values shown separately. Values without an AC figure are marked (DC). Fixed the connection alarm. An inverter that stops reporting while producing now becomes unavailable. Minor other fixes and improvements."
   }
 }
