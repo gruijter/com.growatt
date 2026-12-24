@@ -15,6 +15,7 @@
     "hostMissing": "IP 주소가 설정되지 않았습니다.",
     "hostRequired": "IP 주소를 입력하세요.",
     "modbusNoData": "데이터를 받지 못했습니다.",
+    "modbusNoConnection": "연결되지 않았습니다. 다른 Modbus 앱을 닫고 장치나 동글을 다시 시작하세요.",
     "modbusUnreachable": "장치에 연결할 수 없습니다:",
     "modbusPartial": "일부 값이 업데이트되지 않습니다.",
     "modbusProbeFailed": "이 주소에서 호환되는 장치가 응답하지 않았습니다.",

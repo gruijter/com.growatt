@@ -15,6 +15,7 @@
     "hostMissing": "لم يتم تعيين عنوان IP.",
     "hostRequired": "أدخل عنوان IP.",
     "modbusNoData": "لم يتم استلام أي بيانات.",
+    "modbusNoConnection": "لا يوجد اتصال. أغلق تطبيقات Modbus الأخرى وأعد تشغيل الجهاز أو الدونجل.",
     "modbusUnreachable": "الجهاز غير قابل للوصول:",
     "modbusPartial": "بعض القيم لا تتحدث.",
     "modbusProbeFailed": "لم يستجب أي جهاز متوافق على هذا العنوان.",

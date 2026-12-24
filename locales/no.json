@@ -15,6 +15,7 @@
     "hostMissing": "Ingen IP-adresse angitt.",
     "hostRequired": "Skriv inn en IP-adresse.",
     "modbusNoData": "Ingen data mottatt.",
+    "modbusNoConnection": "Ingen tilkobling. Lukk andre Modbus-apper og start enheten eller dongelen på nytt.",
     "modbusUnreachable": "Enheten kan ikke nås:",
     "modbusPartial": "Noen verdier oppdateres ikke.",
     "modbusProbeFailed": "Ingen kompatibel enhet svarte på denne adressen.",

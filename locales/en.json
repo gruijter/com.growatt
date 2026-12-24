@@ -15,6 +15,7 @@
     "hostMissing": "No IP address set.",
     "hostRequired": "Enter an IP address.",
     "modbusNoData": "No data received.",
+    "modbusNoConnection": "No connection. Close other Modbus apps and restart the device or dongle.",
     "modbusUnreachable": "Device not reachable:",
     "modbusPartial": "Some values do not update.",
     "modbusProbeFailed": "No compatible device answered at this address.",

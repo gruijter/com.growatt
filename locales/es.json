@@ -15,6 +15,7 @@
     "hostMissing": "No hay dirección IP configurada.",
     "hostRequired": "Introduce una dirección IP.",
     "modbusNoData": "No se recibieron datos.",
+    "modbusNoConnection": "Sin conexión. Cierra otras aplicaciones Modbus y reinicia el dispositivo o el dongle.",
     "modbusUnreachable": "Dispositivo no accesible:",
     "modbusPartial": "Algunos valores no se actualizan.",
     "modbusProbeFailed": "Ningún dispositivo compatible respondió en esta dirección.",

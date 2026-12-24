@@ -296,6 +296,56 @@ const vppExport = async (t) => {
   }
 };
 
+/** Unreachable: a message of its own, and the poll timer slows down to once a minute until it answers. */
+const holdOff = async (t) => {
+  const name = 'hold-off';
+  const { server, port } = await serve(MIN_XH);
+  const { device } = await pairAndStart('inverter_modbus', port);
+  server.close();
+  homey.app.pool.destroy(); // its open socket too
+  await device.connect();
+  const { setInterval } = homey;
+  const realNow = Date.now;
+  let now = realNow();
+  let tick;
+  homey.setInterval = (callback) => {
+    tick = callback;
+    return {};
+  };
+  Date.now = () => now;
+  try {
+    const start = now;
+    const polls = [];
+    const { poll } = device;
+    let running;
+    device.poll = () => {
+      polls.push(Math.round((now - start) / 1000));
+      running = poll.call(device);
+      return running;
+    };
+    device.startPolling();
+    await running;
+    for (let n = 1; n <= 30; n += 1) {
+      now = start + n * 10000 + (n % 2 ? 20 : -20); // the timer is never exact
+      tick();
+      await running; // eslint-disable-line no-await-in-loop
+    }
+    t.eq(polls.join(), '0,10,20,40,80,140,200,260', `${name}: normal pace for three polls, then doubling to a minute`);
+    t.ok(device.problems.includes(`unavailable: ${homey.__('errors.modbusNoConnection')}`), `${name}: no connection has its own message`);
+    device.readBlocks = async () => new Map([[0, 1]]);
+    device.handleData = async () => {};
+    device.reapplyControls = async () => {};
+    device.identityRead = true;
+    device.detectionDone = true;
+    await device.poll();
+    t.eq(device.holdOffUntil, 0, `${name}: an answer ends it`);
+  } finally {
+    homey.setInterval = setInterval;
+    Date.now = realNow;
+    stop(device);
+  }
+};
+
 /** A request the server does not answer is sent again `retries` times, on a new socket. */
 const timeoutRetry = async (t) => {
   const name = 'Modbus client';
@@ -751,5 +801,6 @@ module.exports = async (t) => {
   await vppVersionZero(t);
   await edgeCases(t);
   await timeoutRetry(t);
+  await holdOff(t);
   homey.app.pool.destroy();
 };

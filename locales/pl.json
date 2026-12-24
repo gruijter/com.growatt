@@ -15,6 +15,7 @@
     "hostMissing": "Nie ustawiono adresu IP.",
     "hostRequired": "Wpisz adres IP.",
     "modbusNoData": "Nie otrzymano danych.",
+    "modbusNoConnection": "Brak połączenia. Zamknij inne aplikacje Modbus i uruchom ponownie urządzenie lub dongle.",
     "modbusUnreachable": "Urządzenie nieosiągalne:",
     "modbusPartial": "Niektóre wartości się nie aktualizują.",
     "modbusProbeFailed": "Pod tym adresem nie odpowiedziało żadne zgodne urządzenie.",
