@@ -109,5 +109,8 @@
   },
   "3.3.0": {
     "en": "Battery power and energy are now on the AC side, with the DC values shown separately. Values without an AC figure are marked (DC). Fixed the connection alarm. An inverter that stops reporting while producing now becomes unavailable. Minor other fixes and improvements."
+  },
+  "3.3.1": {
+    "en": "Off-grid SPF inverters: solar power now includes PV2. Fixed battery power, discharged energy and temperature. Clearer message when a Modbus device cannot be reached."
   }
 }
