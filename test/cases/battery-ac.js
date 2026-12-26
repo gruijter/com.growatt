@@ -112,6 +112,21 @@ const cloud = (t) => {
   t.eq(value('storage', 'measure_power', { pCharge: 500, pDischarge: 0 }), 500, 'storage: the documented fields');
   t.eq(value('storage', 'battery_charging_state', { pCharge: 0, pDischarge: 500 }), 'discharging', 'storage: and its state');
   t.eq(growattMap.inverter2Map.storage.measure_power[1]({ ppv: 700, outPutPower: 498 }, SETTINGS), 700, 'storage: solar power without pac');
+  for (const id of ['measure_power', 'measure_power.dc_solar']) {
+    t.eq(growattMap.inverter2Map.storage[id][1]({ ppv: 1063, ppv2: 262 }, SETTINGS), 1325, `storage: ${id} is PV1 + PV2`);
+  }
+  const spf = {
+    pCharge: 0, pDischarge: 0, pBat: 102, eDischargeTotal: 0, eBatDisChargeTotal: 206.9, temperature: 0, invTemperature: 26.6,
+  };
+  t.eq(value('storage', 'measure_power', spf), -102, 'SPF: discharging');
+  t.eq(value('storage', 'battery_charging_state', spf), 'discharging', 'SPF: and its state');
+  t.eq(value('storage', 'measure_power', { ...spf, pBat: -1176 }), 1176, 'SPF: charging');
+  t.eq(value('storage', 'measure_power', { ...spf, pBat: 0 }), 0, 'SPF: idle');
+  t.eq(value('storage', 'meter_power.discharged', spf), 206.9, 'SPF: discharged energy');
+  t.eq(value('storage', 'meter_power.discharged', { eDischargeTotal: 5 }), 5, 'storage: the documented counter');
+  t.eq(growattMap.inverter2Map.storage.measure_temperature[1](spf), 26.6, 'SPF: temperature');
+  t.eq(growattMap.inverter2Map.storage.measure_temperature[1]({ temperature: 31 }), 31, 'storage: the documented temperature');
+  t.eq(growattMap.hasBatteryHistory({ eChargeTotal: 0, eDischargeTotal: 0, eBatDisChargeTotal: 206.9 }), true, 'SPF: has a battery without a BMS');
   t.eq(deviceTitles('storage', true).measure_power.en, 'Solar power (DC)', 'storage: titled DC');
   for (const type of ['storage', 'sph-s']) {
     t.eq(deviceTitles(type, true).meter_power.en, 'Solar energy (DC)', `${type}: solar energy on DC, as its battery`);

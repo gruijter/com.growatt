@@ -102,6 +102,18 @@ module.exports = async (t) => {
   const other = device([apiError('PERMISSION_DENIED', 1)]);
   t.eq(await other.writeSetting('target_power', 500, mapFunc).catch((error) => error.message), 'localized PERMISSION_DENIED', 'other errors keep their message');
 
+  // a read refused for this device type is asked once; writing stays possible
+  const refused = device([{}]);
+  let reads = 0;
+  refused.growatt.getActivePower = async () => {
+    reads += 1;
+    throw apiError('WRONG_DEVICE_TYPE', 7);
+  };
+  await refused.doPoll({ target_power: ['getActivePower', Number] });
+  await refused.doPoll({ target_power: ['getActivePower', Number] });
+  t.eq(reads, 1, 'wrong device type: not read again');
+  t.eq(await refused.writeSetting('target_power', 500, mapFunc), true, 'and still written');
+
   // a lasting outage: every poll fails, so no lastData ever arrives to run the watchdog
   const EventEmitter = require('node:events');
   const homey = Object.assign(new EventEmitter(), { __: (key) => key });
